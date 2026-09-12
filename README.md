@@ -1,121 +1,49 @@
-  # 🐾 StudyMons — Maré do Saber
+# 🌊 Maré do Saber (StudyMons)
 
-Plataforma educativa gamificada: o aluno estuda matérias, evolui companheiros
-(Studymons), joga minigames e sobe no ranking da turma. O gestor (professor)
-acompanha tudo por um painel próprio.
+![Next.js](https://skillicons.dev/icons?i=nextjs,tailwind,js,css)
 
-Feito com **Next.js 14** (App Router) + **Prisma** + **SQLite**.
+**Plataforma educacional gamificada para o ensino fundamental**, construída em **30 horas ininterruptas** durante o Hackathon 2026 do IFSP-Caraguatatuba, em parceria com a **Secretaria da Educação de Caraguatatuba (SEDUC)** e a **STII**.
 
----
-
-## ✅ Pré-requisitos
-
-- [Node.js](https://nodejs.org) 18 ou mais recente instalado
-- Nenhum banco de dados externo é necessário — o Prisma usa **SQLite**,
-  que é só um arquivo local (`prisma/dev.db`), sem servidor e sem configuração.
+O projeto nasce de um problema real de sala de aula: manter alunos do ensino fundamental engajados com o conteúdo alinhado à **BNCC**. A resposta foi transformar o conteúdo escolar em uma jornada de RPG — trilhas de matérias viram fases, avaliações viram batalhas contra chefes, e o progresso do aluno vira personagem e ranking.
 
 ---
 
-## 🚀 Como rodar o projeto (primeira vez)
+## 🎮 O que já existe
 
-Na pasta do projeto, rode os comandos abaixo **em ordem**, no terminal:
+- **Login** — acesso simplificado por código, pensado para uso em sala de aula
+- **`/hub`** — trilha com as 3 matérias: Português, Matemática e Ciências
+- **`/quiz/[materia]`** — quiz-batalha estilo RPG: o aluno enfrenta um "chefe" com barra de HP, e cada resposta certa é um ataque
+- **`/personagem`** — tela de customização/status do personagem do aluno
+- **`/ranking`** — ranking geral entre os alunos, pensado como reforço de engajamento
+
+Todo o front-end já está funcional com dados mock (`lib/mockData.js`), simulando o comportamento real da aplicação — arquitetura pronta para ser plugada em um backend real sem refatoração estrutural.
+
+## 🛠️ Stack
+
+- **Next.js** (App Router)
+- **Tailwind CSS**
+- **JavaScript**
+
+## 🚀 Como rodar
 
 ```bash
-# 1. Instala as dependências
 npm install
-
-# 2. Cria o banco de dados local e as tabelas
-npx prisma migrate dev --name init
-
-# 3. Popula o banco com dados de exemplo (alunos, matérias, gestor)
-npx prisma db seed
-
-# 4. Inicia o servidor de desenvolvimento
 npm run dev
 ```
 
-Depois disso, abra **http://localhost:3000** no navegador. 🎉
+Acesse [http://localhost:3000](http://localhost:3000)
 
-> Nas próximas vezes que for rodar o projeto, basta `npm run dev` — os passos
-> 1 a 3 só são necessários na primeira vez (ou quando o schema mudar, veja abaixo).
+## 🗺️ Roadmap
 
----
+- [ ] Autenticação real via Server Action (leitura de código + criação de sessão)
+- [ ] Substituir os imports de `lib/mockData.js` por leitura do banco nas páginas Server Component (`hub`, `personagem`, `ranking`)
+- [ ] Persistência de progresso do aluno (histórico de acertos por matéria)
+- [ ] Painel do professor/gestor (acompanhamento de turma)
 
-## 🔑 Logins de exemplo (criados pelo seed)
+## 🏆 Contexto do hackathon
 
-**Gestor (professor)**
-| E-mail | Senha |
-|---|---|
-| `professor@escola.com` | `senha123` |
-
-**Aluno** — entra só com o código, sem senha:
-| Nome | Código |
-|---|---|
-| Você | `7841-2241` |
-| Rafaela A | `1111-1111` |
-| Julia J | `2222-2222` |
-| Carlos A | `3333-3333` |
-| Maria A | `4444-4444` |
-| Bruno Mars | `5555-5555` |
+Desenvolvido do zero à entrega funcional em uma maratona de 30 horas, com escopo, design de mecânicas de jogo e implementação conduzidos em paralelo — incluindo negociação de conteúdo pedagógico alinhado à BNCC junto à equipe da SEDUC.
 
 ---
 
-## 🗺️ Rotas principais
-
-| Rota | O que é |
-|---|---|
-| `/` | Tela inicial — escolher "Sou aluno" ou "Sou gestor" |
-| `/login/aluno` | Login do aluno (por código) |
-| `/login/gestor` | Login do gestor (e-mail + senha) |
-| `/dashboard` | Painel do gestor |
-| `/jogos` | Catálogo de minigames |
-| `/jogos/[id]` | Tela de um minigame específico |
-| `/studymons` | Companheiros (Studymons) do aluno |
-| `/combate` | Combate por quiz (ganha XP de verdade) |
-| `/ranking` | Ranking dos alunos por XP |
-| `/perfil` | Perfil do aluno |
-
----
-
-
----
-
-
-**Quero apagar tudo e recomeçar o banco do zero**
-```bash
-npx prisma migrate reset
-```
-Isso apaga o banco, recria as tabelas e roda o seed automaticamente
-(responda `y` quando ele perguntar).
-
-**Já tinha o banco de uma versão bem antiga do projeto**
-Se faltar a coluna `acertou` no histórico, rode:
-```bash
-npx prisma migrate dev --name historico_acertou
-```
-
----
-
-
----
-
-## 🧱 Estrutura do projeto
-
-```
-app/                 Rotas (App Router do Next.js)
-  login/aluno/       Login do aluno
-  login/gestor/      Login do gestor
-  dashboard/         Painel do gestor
-  jogos/             Catálogo e tela de cada minigame
-  studymons/         Companheiros do aluno
-  combate/           Combate por quiz (XP real)
-  ranking/           Ranking geral
-  perfil/            Perfil do aluno
-  actions.js         Server Actions (login, XP, etc.)
-components/          Componentes reutilizáveis e minigames
-lib/                 Prisma client, autenticação, dados mock, dados dos jogos
-prisma/
-  schema.prisma      Modelo do banco de dados
-  seed.js            Dados de exemplo (alunos, matérias, gestor)
-public/              Imagens e arquivos estáticos
-```
+Feito por [Vinícius Garcia](https://github.com/vinikyo)
