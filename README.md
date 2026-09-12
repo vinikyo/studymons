@@ -46,4 +46,4 @@ Desenvolvido do zero à entrega funcional em uma maratona de 30 horas, com escop
 
 ---
 
-Feito por [Vinícius Garcia](https://github.com/vinikyo)
+
