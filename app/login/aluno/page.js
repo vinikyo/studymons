@@ -3,46 +3,45 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { loginAluno } from "@/app/actions";
+import TelaLogin from "@/components/TelaLogin";
 
 export default function LoginAluno() {
-  const [login, setLogin] = useState("");
+  const [codigo, setCodigo] = useState("");
   const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
   const router = useRouter();
 
   async function entrar(e) {
     e.preventDefault();
     setErro("");
-    const fd = new FormData();
-    fd.set("codigo", login);
-    const res = await loginAluno(null, fd);
-    if (res?.ok) {
-      router.push("/jogos");
-    } else {
-      setErro(res?.erro || "Não foi possível entrar.");
-    }
+    setEnviando(true);
+    const res = await loginAluno(null, new FormData(e.currentTarget));
+    if (res?.ok) return router.push("/jogos");
+    setErro(res?.erro || "Não foi possível entrar.");
+    setEnviando(false);
   }
 
   return (
-    <div>
-      <div className="login-topo">
-        <img className="logo-img-pequena" src="/studymons/logo.png" alt="StudyMons" />
-        <span>StudyMons</span>
-      </div>
-      <form className="login-corpo" onSubmit={entrar}>
-        <button type="button" className="btn-voltar" onClick={() => router.push("/")}>
-          ‹ Voltar
-        </button>
-        <h2>Insira seu login</h2>
+    <TelaLogin
+      titulo="Entrar como aluno"
+      ajuda="Use o código que está na sua carteirinha."
+      erro={erro}
+      enviando={enviando}
+      onSubmit={entrar}
+    >
+      <label className="campo">
+        Código de acesso
         <input
-          className="login-input"
-          value={login}
-          onChange={(e) => setLogin(e.target.value)}
-          placeholder="Ex: 7841-2241"
-          aria-label="Login do aluno"
+          className="campo-codigo"
+          name="codigo"
+          value={codigo}
+          onChange={(e) => setCodigo(e.target.value)}
+          placeholder="0000-0000"
+          inputMode="numeric"
+          autoComplete="off"
+          autoFocus
         />
-        {erro && <p style={{ color: "#094074", fontWeight: 700 }}>{erro}</p>}
-        <button className="btn btn-escuro btn-bloco" type="submit">Entrar</button>
-      </form>
-    </div>
+      </label>
+    </TelaLogin>
   );
 }

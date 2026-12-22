@@ -1,24 +1,20 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { MATERIAS } from "@/lib/materias";
 
 export default function Inicial() {
-  const router = useRouter();
-
   return (
-    <div className="inicial">
-      <div className="inicial-logo">
-        {/* Troque o placeholder pelo logo: <img src="/studymons/logo.png" alt="StudyMons" /> */}
-        <img className="logo-img" src="/studymons/logo.png" alt="StudyMons" />
-        <span>StudyMons</span>
+    <main className="fundo-marca inicial">
+      <div className="inicial-criaturas" aria-hidden>
+        {["portugues", "arte", "matematica", "ciencias", "geografia"].map((id) => (
+          <img key={id} src={MATERIAS[id].arte} alt="" />
+        ))}
       </div>
-
-      <button className="btn btn-escuro btn-bloco" onClick={() => router.push("/login/aluno")}>
-        Sou aluno
-      </button>
-      <button className="btn btn-escuro btn-bloco" onClick={() => router.push("/login/gestor")}>
-        Sou gestor
-      </button>
-    </div>
+      <h1>StudyMons</h1>
+      <p>Jogue, aprenda e faça suas criaturas evoluírem.</p>
+      <div className="inicial-acoes">
+        <Link className="btn btn-claro btn-bloco" href="/login/aluno">Sou aluno</Link>
+        <Link className="btn btn-escuro btn-bloco" href="/login/gestor">Sou gestor</Link>
+      </div>
+    </main>
   );
 }

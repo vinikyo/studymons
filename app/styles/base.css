@@ -1,0 +1,55 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--azul-escuro); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .atingido, .ficha-arte img { animation: none !important; }
+}
+
+/* Botões */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0.7rem 1.4rem; border: 2px solid var(--azul-escuro); border-radius: 14px;
+  font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+  text-decoration: none; transition: transform 0.12s ease;
+}
+.btn:not(:disabled):hover { transform: translateY(-2px); }
+.btn:not(:disabled):active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.6; }
+.btn-escuro { background: var(--azul-escuro); color: #fff; }
+.btn-claro { background: var(--card); color: var(--azul-escuro); }
+.btn-bloco { width: 100%; padding: 0.9rem; font-size: 1.15rem; }
+
+/* Barra de progresso */
+.barra { width: 100%; }
+.barra-rotulo { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.3rem; font-weight: 700; font-size: 0.95rem; }
+.barra-trilho { height: 14px; border-radius: 99px; background: rgba(9, 64, 116, 0.12); overflow: hidden; }
+.barra-cheia { height: 100%; border-radius: 99px; background: var(--cor); transition: width 0.4s ease; }
+
+/* Números em destaque (perfil e painel do gestor) */
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 0; }
+.numeros > div { padding: 1.1rem 1.3rem; border-radius: var(--raio); background: var(--card); box-shadow: var(--sombra); }
+.numeros dt { color: var(--texto-suave); font-weight: 700; }
+.numeros dd { margin: 0; color: var(--azul-escuro); font-family: var(--font-display); font-size: 2.1rem; font-weight: 600; line-height: 1.2; }
+
+/* Capa de jogo */
+.capa { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: var(--raio); background: var(--cor); overflow: hidden; }
+.capa-foto { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+.capa-criatura { height: 82%; max-width: 80%; object-fit: contain; align-self: end; min-height: 0; }
+
+.mensagem-erro { margin: 0; padding: 0.7rem 1rem; border-radius: var(--raio-menor); background: var(--erro-bg); color: var(--erro); font-weight: 700; }
+.vazio { display: grid; justify-items: center; gap: 1.2rem; margin: 2rem 0; padding: 2.5rem 1.5rem; border-radius: var(--raio); background: var(--card); text-align: center; }

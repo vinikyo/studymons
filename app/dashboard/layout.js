@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getGestorLogado } from "@/app/actions";
-import DashboardSidebar from "@/components/DashboardSidebar";
+import DashboardSidebar from "@/components/gestor/DashboardSidebar";
 
 // Layout do gestor: protege a rota e mostra a sidebar em todas as sub-páginas.
 export default async function DashboardLayout({ children }) {

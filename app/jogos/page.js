@@ -5,5 +5,5 @@ import JogosCliente from "./JogosCliente";
 export default async function Jogos() {
   const dados = await getDadosAluno();
   if (!dados) redirect("/login/aluno");
-  return <JogosCliente aluno={dados.aluno} />;
+  return <JogosCliente aluno={dados.aluno} materias={dados.materias} />;
 }

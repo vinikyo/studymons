@@ -21,10 +21,13 @@ export default function DashboardSidebar() {
 
   return (
     <aside className="dashboard-sidebar">
-      <div className="marca">StudyMons</div>
+      <div className="marca">
+        <img src="/studymons/logo.png" alt="" />
+        StudyMons
+      </div>
       <nav>
         {itens.map((it) => (
-          <Link key={it.href} href={it.href} className={pathname === it.href ? "ativo" : ""}>
+          <Link key={it.href} href={it.href} aria-current={pathname === it.href ? "page" : undefined}>
             {it.label}
           </Link>
         ))}

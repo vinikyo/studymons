@@ -57,9 +57,8 @@ export default function AnaliseCliente({ materias, resumo }) {
   return (
     <main className="dashboard-shell">
       <h1 className="dash-titulo">Análise</h1>
-      <p className="dash-subtitulo">Querido(a) gestor(a),</p>
 
-      <div className="dash-analise-card">
+      <div className="dash-cartao">
         <p className="dash-analise-intro">
           Sou o assistente do StudyMons. Posso analisar o desempenho da turma com base nos dados
           reais da plataforma. Pergunte algo ou escolha uma sugestão:

@@ -5,6 +5,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { verificarSenha } from "@/lib/auth";
+import { ORDEM_MATERIAS, arteDaCriatura } from "@/lib/materias";
+import { NIVEL_EVOLUCAO, XP_POR_NIVEL, XP_VITORIA } from "@/lib/regras";
 
 // ---- LOGIN por código da carteirinha ----
 export async function loginAluno(prevState, formData) {
@@ -77,20 +79,6 @@ export async function getAlunoLogado() {
   });
 }
 
-// Dados visuais que não moram no banco (cor + arte do livro por estágio).
-// As imagens ficam em /public/studymons/. Onde não há estágio 2, o
-// estágio 1 é reutilizado. null = ainda sem arte (mostra placeholder).
-const VISUAL_MATERIA = {
-  matematica: { cor: "matematica", livro1: "/studymons/coelho-1.png", livro2: null },
-  portugues: { cor: "portugues", livro1: "/studymons/preguica-1.png", livro2: null },
-  ciencias: { cor: "ciencias", livro1: "/studymons/Sapo-1.png", livro2: "/studymons/Sapo-2.png" },
-  ingles: { cor: "ingles", livro1: "/studymons/aguia-1.png", livro2: "/studymons/aguia-2.png" },
-  erer: { cor: "erer", livro1: "/studymons/cavalo-1.png", livro2: null },
-  arte: { cor: "arte", livro1: "/studymons/onca-1.png", livro2: null },
-  geografia: { cor: "geografia", livro1: "/studymons/lobo-1.png", livro2: null },
-  historia: { cor: "historia", livro1: "/studymons/tartaruga-1.png", livro2: null },
-};
-
 // Retorna o aluno + suas matérias já no formato que as telas usam.
 export async function getDadosAluno() {
   const aluno = await getAlunoLogado();
@@ -100,16 +88,7 @@ export async function getDadosAluno() {
 
   const materias = aluno.progresso.map((p) => {
     const s = stats[p.materiaId] || { total: 0, acertos: 0 };
-    // "questões realizadas": total respondido, mostrado como progresso até 20
-    // (meta simples pra virar %); "acertos": % de acerto sobre o total.
-    const questoesPct = Math.min(100, Math.round((s.total / 20) * 100));
     const acertosPct = s.total > 0 ? Math.round((s.acertos / s.total) * 100) : 0;
-
-    const visual = VISUAL_MATERIA[p.materiaId] || { cor: "teal" };
-    // Escolhe a arte do livro conforme o estágio; se não há arte de
-    // estágio 2, cai pra do estágio 1.
-    const spriteLivro =
-      p.estagioEvolucao === "evolved" && visual.livro2 ? visual.livro2 : visual.livro1 || null;
 
     return {
       id: p.materiaId,
@@ -119,21 +98,17 @@ export async function getDadosAluno() {
       nivelMinimoCombate: p.materia.nivelMinimoCombate,
       nivel: p.nivel,
       xp: p.xp,
-      xpProximoNivel: 500,
+      xpProximoNivel: XP_POR_NIVEL,
+      progressoPct: Math.min(100, Math.round((p.xp / XP_POR_NIVEL) * 100)),
       estagioEvolucao: p.estagioEvolucao,
       questoesRealizadas: s.total,
       acertos: s.acertos,
-      questoesPct,
       acertosPct,
-      cor: visual.cor,
-      spriteLivro,
+      arte: arteDaCriatura(p.materiaId, p.estagioEvolucao),
     };
   });
 
-  // Português, Matemática e Ciências primeiro; as demais em seguida.
-  const ordem = ["portugues", "matematica", "ciencias"];
-  const posicao = (id) => (ordem.includes(id) ? ordem.indexOf(id) : ordem.length);
-  materias.sort((a, b) => posicao(a.id) - posicao(b.id));
+  materias.sort((a, b) => ORDEM_MATERIAS.indexOf(a.id) - ORDEM_MATERIAS.indexOf(b.id));
 
   return {
     aluno: {
@@ -141,8 +116,6 @@ export async function getDadosAluno() {
       nome: aluno.nome,
       turma: aluno.turma,
       xpTotal: aluno.xpTotal,
-      nivelConta: aluno.nivelConta,
-      foto: null,
     },
     materias,
   };
@@ -166,11 +139,7 @@ export async function registrarResposta(materiaId, acertou) {
 }
 
 // ---- Salvar resultado de batalha: soma XP no progresso e na conta ----
-// Nível em que a criatura evolui de "baby" para "evolved".
-const NIVEL_EVOLUCAO = 5;
-// XP por vitória. Fica no servidor para o navegador não escolher quanto ganha.
-const XP_VITORIA = 100;
-
+// O XP da vitória é definido aqui, para o navegador não escolher quanto ganha.
 export async function salvarBatalha(materiaId) {
   const xpGanho = XP_VITORIA;
   const id = cookies().get("alunoId")?.value;
@@ -182,10 +151,10 @@ export async function salvarBatalha(materiaId) {
   });
   if (!prog) return { erro: "Progresso não encontrado." };
 
-  // level-up simples: cada 500 de XP sobe 1 nível
+  // level-up simples: cada XP_POR_NIVEL de XP sobe 1 nível
   let novoXp = prog.xp + xpGanho;
   let novoNivel = prog.nivel;
-  while (novoXp >= 500) { novoXp -= 500; novoNivel += 1; }
+  while (novoXp >= XP_POR_NIVEL) { novoXp -= XP_POR_NIVEL; novoNivel += 1; }
 
   const subiuNivel = novoNivel > prog.nivel;
 
@@ -302,7 +271,6 @@ export async function getHistoricoPorMateriaGestor() {
     return {
       id: m.id,
       nome: m.nome,
-      cor: VISUAL_MATERIA[m.id]?.cor || "teal",
       totalRespostas: s.total,
       acertosPct,
     };

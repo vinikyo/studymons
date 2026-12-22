@@ -1,90 +1,71 @@
 "use client";
 
 import { useState } from "react";
-import StudyHeader from "@/components/StudyHeader";
+import TelaAluno from "@/components/aluno/TelaAluno";
 import { getRankingPorMateria, getRanking } from "@/app/actions";
+import { MATERIAS, ORDEM_MATERIAS, corDaMateria } from "@/lib/materias";
 
-// Abas: Geral + matérias que têm ranking no banco (as com criatura).
-// nome exibido -> id da matéria no banco
-const MATERIAS_RANKING = [
-  { nome: "Matemática", id: "matematica", cor: "var(--mat-matematica)" },
-  { nome: "Português", id: "portugues", cor: "var(--mat-portugues)" },
-  { nome: "Ciências", id: "ciencias", cor: "var(--mat-ciencias)" },
-  { nome: "Inglês", id: "ingles", cor: "var(--mat-ingles)" },
-  { nome: "ERER", id: "erer", cor: "var(--mat-erer)" },
-  { nome: "Arte", id: "arte", cor: "var(--mat-arte)" },
-  { nome: "Geografia", id: "geografia", cor: "var(--mat-geografia)" },
-  { nome: "História", id: "historia", cor: "var(--mat-historia)" },
+// "Geral" usa o azul do site; as demais, a cor da matéria
+const corDaAba = (id) => (id === "geral" ? { "--cor": "var(--azul-medio)" } : corDaMateria(id));
+
+const ABAS = [
+  { id: "geral", nome: "Geral" },
+  ...ORDEM_MATERIAS.map((id) => ({ id, nome: MATERIAS[id].nome })),
 ];
 
 export default function RankingCliente({ ranking: rankingInicial, meuId, aluno }) {
-  const [aba, setAba] = useState("Geral");
+  const [aba, setAba] = useState("geral");
   const [ranking, setRanking] = useState(rankingInicial);
   const [carregando, setCarregando] = useState(false);
 
-  const corAtual =
-    aba === "Geral"
-      ? "var(--azul-medio)"
-      : MATERIAS_RANKING.find((m) => m.nome === aba)?.cor || "var(--azul-medio)";
-
-  async function trocarAba(nome) {
-    if (nome === aba) return;
-    setAba(nome);
+  async function trocarAba(id) {
+    if (id === aba || carregando) return;
+    setAba(id);
     setCarregando(true);
     try {
-      const materia = MATERIAS_RANKING.find((m) => m.nome === nome);
-      const novo = materia ? await getRankingPorMateria(materia.id) : await getRanking();
+      const novo = id === "geral" ? await getRanking() : await getRankingPorMateria(id);
       if (novo) setRanking(novo); // vazio = sessão expirou e a action redirecionou
     } finally {
       setCarregando(false);
     }
   }
 
-  return (
-    <div>
-      <StudyHeader aluno={aluno} />
-      <div className="tela">
-        <div className="tela-centro">
-          <div className="ranking-abas">
-            <button
-              className={`ranking-aba ${aba === "Geral" ? "ativa" : ""}`}
-              onClick={() => trocarAba("Geral")}
-              style={aba === "Geral" ? { background: "var(--azul-medio)", borderColor: "var(--azul-medio)", color: "#fff" } : {}}
-            >
-              Geral
-            </button>
-            {MATERIAS_RANKING.map((m) => (
-              <button
-                key={m.id}
-                className={`ranking-aba ${aba === m.nome ? "ativa" : ""}`}
-                onClick={() => trocarAba(m.nome)}
-                style={aba === m.nome ? { background: m.cor, borderColor: m.cor, color: "#fff" } : {}}
-              >
-                {m.nome}
-              </button>
-            ))}
-          </div>
+  const maior = Math.max(...ranking.map((a) => a.xpTotal), 1);
 
-          <div className="ranking-caixa" style={{ "--cor-materia": corAtual }}>
-            <h2>Ranking da sala{aba !== "Geral" ? ` · ${aba}` : ""}</h2>
-            <div className="ranking-lista">
-              {carregando ? (
-                <div className="ranking-item"><span className="ranking-nome">Carregando…</span></div>
-              ) : ranking.length === 0 ? (
-                <div className="ranking-item"><span className="ranking-nome">Sem dados nesta matéria ainda.</span></div>
-              ) : (
-                ranking.map((a) => (
-                  <div key={a.id} className={`ranking-item ${a.id === meuId ? "eu" : ""}`}>
-                    <span className="ranking-foto">{a.nome[0]}</span>
-                    <span className="ranking-nome">{a.nome}</span>
-                    <span className="ranking-xp">{a.xpTotal} XP</span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
+  return (
+    <TelaAluno aluno={aluno} style={corDaAba(aba)}>
+      <h1 className="tela-titulo">Ranking</h1>
+      <div className="abas" role="group" aria-label="Filtrar ranking">
+        {ABAS.map((a) => (
+          <button
+            key={a.id}
+            aria-pressed={a.id === aba}
+            style={corDaAba(a.id)}
+            onClick={() => trocarAba(a.id)}
+          >
+            {a.nome}
+          </button>
+        ))}
       </div>
-    </div>
+
+      {ranking.length === 0 ? (
+        <p className="vazio">Ninguém pontuou nesta matéria ainda.</p>
+      ) : (
+        <ol className="ranking" aria-busy={carregando}>
+          {ranking.map((a, i) => (
+            <li key={a.id} className={a.id === meuId ? "eu" : ""}>
+              <span className={`ranking-posicao lugar-${i + 1}`}>{i + 1}</span>
+              <span className="ranking-nome">
+                {a.nome} <small>{a.turma}</small>
+              </span>
+              <span className="ranking-barra" aria-hidden>
+                <span style={{ width: `${(a.xpTotal / maior) * 100}%` }} />
+              </span>
+              <span className="ranking-xp">{a.xpTotal} XP</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </TelaAluno>
   );
 }

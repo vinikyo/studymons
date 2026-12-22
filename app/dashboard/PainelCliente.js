@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getResumoPainel } from "@/app/actions";
+import CapaJogo from "@/components/CapaJogo";
 
 const PERIODOS = [
   { id: "hoje", label: "Hoje" },
@@ -9,7 +10,7 @@ const PERIODOS = [
   { id: "30dias", label: "Últimos 30 dias" },
 ];
 
-export default function PainelCliente({ gestor, resumoInicial, jogos }) {
+export default function PainelCliente({ resumoInicial, jogos }) {
   const [periodo, setPeriodo] = useState("hoje");
   const [resumo, setResumo] = useState(resumoInicial);
   const [carregando, setCarregando] = useState(false);
@@ -27,9 +28,10 @@ export default function PainelCliente({ gestor, resumoInicial, jogos }) {
   return (
     <main className="dashboard-shell">
       <div className="dash-topo">
-        <h1 className="dash-titulo">Novidades</h1>
+        <h1 className="dash-titulo">Painel</h1>
         <select
           className="dash-select"
+          aria-label="Período"
           value={periodo}
           onChange={(e) => trocarPeriodo(e.target.value)}
         >
@@ -37,31 +39,27 @@ export default function PainelCliente({ gestor, resumoInicial, jogos }) {
         </select>
       </div>
 
-      <section className="dash-cards-topo">
-        <div className="dash-stat-escuro">
-          <span>Jogos jogados</span>
-          <strong>{carregando ? "…" : resumo.jogosJogados}</strong>
+      <dl className="numeros">
+        <div>
+          <dt>Respostas no quiz</dt>
+          <dd>{carregando ? "…" : resumo.jogosJogados}</dd>
         </div>
-        <div className="dash-stat-escuro">
-          <span>Pontos de experiência</span>
-          <strong>{carregando ? "…" : resumo.xpGanho}</strong>
+        <div>
+          <dt>XP ganho pelos alunos</dt>
+          <dd>{carregando ? "…" : resumo.xpGanho}</dd>
         </div>
-      </section>
+      </dl>
 
-      <section className="dash-jogos-bloco">
-        <div className="dash-jogos-grid">
-          {jogos.map((j) => (
-            <div key={j.id} className="dash-jogo-card" title="Dados do jogo — em breve">
-              <div className="dash-jogo-img">
-                {j.imagem
-                  ? <img src={j.imagem} alt={j.titulo} />
-                  : <span className="img-ph">Imagem jogo</span>}
-              </div>
-              <span className="dash-jogo-nome">{j.titulo}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <h2 className="dash-subtitulo">Jogos disponíveis</h2>
+      <ul className="dash-jogos">
+        {jogos.map((j) => (
+          <li key={j.id}>
+            <CapaJogo jogo={j} />
+            <strong>{j.titulo}</strong>
+            <span>{j.materia} · {j.bncc}</span>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }

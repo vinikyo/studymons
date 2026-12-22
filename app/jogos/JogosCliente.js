@@ -2,97 +2,76 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import StudyHeader from "@/components/StudyHeader";
+import TelaAluno from "@/components/aluno/TelaAluno";
+import BarraProgresso from "@/components/BarraProgresso";
+import CapaJogo from "@/components/CapaJogo";
 import { jogos } from "@/lib/jogos";
+import { MATERIAS, ORDEM_MATERIAS, corDaMateria } from "@/lib/materias";
 
-const categorias = [...new Set(jogos.map((j) => j.materia))];
-
-// cor de acento por matéria (usa os tokens --mat-*)
-const CORES = {
-  "Português": "var(--mat-portugues)",
-  "Matemática": "var(--mat-matematica)",
-  "Ciências": "var(--mat-ciencias)",
-  "Inglês": "var(--mat-ingles)",
-  "ERER": "var(--mat-erer)",
-  "Geografia": "var(--mat-geografia)",
-  "Arte": "var(--mat-arte)",
-};
-const cor = (nome) => CORES[nome] || "var(--azul-medio)";
-
-function CardJogo({ jogo, grande, jogavel }) {
-  const classe = grande ? "jogo-grande" : "jogo-card";
-  const conteudo = jogo.imagem ? (
-    <img src={jogo.imagem} alt={jogo.titulo} />
-  ) : (
-    <span className="img-ph">Imagem jogo<br />{jogo.titulo}</span>
+function CardJogo({ jogo }) {
+  const conteudo = (
+    <>
+      <CapaJogo jogo={jogo} />
+      <span className="jogo-card-titulo">{jogo.titulo}</span>
+      <span className="jogo-card-trilha">{jogo.componente ? jogo.trilha : "Em breve"}</span>
+    </>
   );
-  if (jogavel) {
-    return <Link href={`/jogos/${jogo.id}`} className={classe}>{conteudo}</Link>;
-  }
-  return <div className={`${classe} travado`}>{conteudo}</div>;
+  return jogo.componente ? (
+    <Link href={`/jogos/${jogo.id}`} className="jogo-card">{conteudo}</Link>
+  ) : (
+    <div className="jogo-card travado">{conteudo}</div>
+  );
 }
 
-export default function JogosCliente({ aluno }) {
+export default function JogosCliente({ aluno, materias }) {
   const [busca, setBusca] = useState("");
 
-  const filtrados = useMemo(() => {
-    const t = busca.trim().toLowerCase();
-    if (!t) return jogos;
-    return jogos.filter(
-      (j) =>
-        j.titulo.toLowerCase().includes(t) ||
-        j.bncc.toLowerCase().includes(t) ||
-        j.materia.toLowerCase().includes(t)
+  const porMateria = useMemo(() => {
+    const termo = busca.trim().toLowerCase();
+    const filtrados = jogos.filter((j) =>
+      [j.titulo, j.bncc, j.materia].some((texto) => texto.toLowerCase().includes(termo))
     );
+    return ORDEM_MATERIAS
+      .map((id) => ({ id, itens: filtrados.filter((j) => j.materiaId === id) }))
+      .filter((m) => m.itens.length > 0);
   }, [busca]);
 
-  const destaques = filtrados.filter((j) => j.destaque).slice(0, 2);
-  const porCategoria = categorias
-    .map((nome) => ({ nome, itens: filtrados.filter((j) => j.materia === nome) }))
-    .filter((c) => c.itens.length > 0);
+  // Destaque: a criatura mais avançada do aluno
+  const lider = [...materias].sort((a, b) => b.nivel - a.nivel || b.xp - a.xp)[0];
 
   return (
-    <div>
-      <StudyHeader busca={busca} setBusca={setBusca} aluno={aluno} />
-      <div className="tela">
-        <div className="tela-centro">
-          {/* Banner de boas-vindas — preenche o topo e dá contexto */}
-          <div className="jogos-hero">
-            <div>
-              <h1>Olá, {aluno?.nome || "aluno"}! Bora jogar e aprender?</h1>
-              <p>Escolha um joguinho por matéria. Cada vitória faz seu Studymon evoluir!</p>
-            </div>
-            <span className="hero-emoji" aria-hidden></span>
+    <TelaAluno aluno={aluno} busca={busca} setBusca={setBusca}>
+      {!busca && (
+        <section className="destaque" style={corDaMateria(lider.id)}>
+          <div className="destaque-texto">
+            <h1>Olá, {aluno.nome}!</h1>
+            <p>
+              {lider.companheiro} está no nível {lider.nivel}. Vença batalhas no CombateQuiz para
+              ganhar XP e evoluir.
+            </p>
+            <BarraProgresso
+              rotulo="Próximo nível"
+              valor={`${lider.xp} / ${lider.xpProximoNivel} XP`}
+              pct={lider.progressoPct}
+            />
+            <Link className="btn btn-escuro" href="/combate">Batalhar agora</Link>
           </div>
+          <img src={lider.arte} alt={lider.companheiro} />
+        </section>
+      )}
 
-          {destaques.length > 0 && (
-            <div className="jogos-destaque">
-              {destaques.map((j) => (
-                <CardJogo key={j.id} jogo={j} grande jogavel />
-              ))}
-            </div>
-          )}
+      {porMateria.map(({ id, itens }) => (
+        <section key={id} className="materia" style={corDaMateria(id)}>
+          <h2>{MATERIAS[id].nome}</h2>
+          <div className="jogos-grade">
+            {itens.map((j) => <CardJogo key={j.id} jogo={j} />)}
+          </div>
+        </section>
+      ))}
 
-          {porCategoria.map((cat) => (
-            <section key={cat.nome}>
-              <div className="materia-cab">
-                <span className="bolinha" style={{ background: cor(cat.nome) }}>
-                  {cat.nome[0]}
-                </span>
-                <h2>{cat.nome}</h2>
-                <span className="linha-cor" style={{ background: cor(cat.nome) }} />
-              </div>
-              <div className="jogos-linha">
-                {cat.itens.map((j) => (
-                  <CardJogo key={j.id} jogo={j} jogavel={Boolean(j.componente)} />
-                ))}
-              </div>
-            </section>
-          ))}
-
-          {filtrados.length === 0 && <p>Nenhum jogo encontrado.</p>}
-        </div>
-      </div>
-    </div>
+      {porMateria.length === 0 && (
+        <p className="vazio">Nenhum jogo encontrado para “{busca}”. Tente o nome de uma matéria.</p>
+      )}
+    </TelaAluno>
   );
 }

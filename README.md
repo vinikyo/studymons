@@ -16,6 +16,7 @@ O projeto nasce de um problema real de sala de aula: manter alunos do ensino fun
 - **Meus Studymons**: uma criatura por matéria, com nível, progresso e taxa de acerto
 - **CombateQuiz**: batalha de perguntas em 8 matérias; vencer dá 100 XP, e a criatura evolui no nível 5
 - **Ranking**: geral e por matéria
+- **Perfil**: XP total, taxa de acerto e a equipe de criaturas
 
 **Gestor** (entra com e-mail e senha)
 
@@ -41,15 +42,17 @@ O projeto nasce de um problema real de sala de aula: manter alunos do ensino fun
 | --- | --- |
 | ![Jogo Ciensapo](docs/screenshots/jogo-ciensapo.webp) | ![Painel do gestor](docs/screenshots/painel-gestor.webp) |
 
-| Relatório da turma | Análise |
+| Perfil | Relatório da turma |
 | --- | --- |
-| ![Relatório da turma](docs/screenshots/relatorio-turma.webp) | ![Análise de desempenho](docs/screenshots/analise.webp) |
+| ![Perfil do aluno](docs/screenshots/perfil.webp) | ![Relatório da turma](docs/screenshots/relatorio-turma.webp) |
+
+![Análise de desempenho](docs/screenshots/analise.webp)
 
 ## 🛠️ Stack
 
 - **Next.js 14** (App Router e Server Actions) e **React 18**
 - **Prisma** com **SQLite**
-- **Tailwind CSS** e CSS próprio
+- CSS próprio nas telas e **Tailwind CSS** nos minigames
 
 ## 🚀 Como rodar
 
@@ -77,14 +80,21 @@ Acesse [http://localhost:3000](http://localhost:3000). Nas próximas vezes, bast
 ```
 app/                  rotas (App Router)
   actions.js          Server Actions: login, XP, ranking e relatórios
+  styles/             CSS das telas, um arquivo por área (cores em tokens.css)
   login/              login do aluno e do gestor
   jogos/              catálogo e página de cada jogo
   studymons/          criaturas do aluno
   combate/            batalha de perguntas
   ranking/  perfil/
   dashboard/          painel, turmas e análise do gestor
-components/           cabeçalho, menu do gestor e minigames (games/)
-lib/                  Prisma, senha, catálogo de jogos e perguntas do quiz
+components/           peças usadas em mais de uma tela
+  aluno/  gestor/     cabeçalho, seletor de criaturas e menu do gestor
+  games/              minigames
+lib/
+  materias.js         nome, arte e cor de cada matéria
+  jogos.js            catálogo de jogos
+  regras.js           XP por vitória, XP por nível e nível de evolução
+  games/quizData.js   perguntas do CombateQuiz
 prisma/               schema, migrations e dados de exemplo
 public/               imagens
 docs/screenshots/     imagens deste README
@@ -94,8 +104,7 @@ docs/screenshots/     imagens deste README
 
 - [ ] Assinar o cookie de sessão: hoje ele guarda só o id do usuário e pode ser forjado, então o projeto **não deve ser publicado com dados reais de alunos**
 - [ ] Dar XP e registrar histórico também nos minigames (hoje só o CombateQuiz conta)
-- [ ] Contar partidas no painel do gestor: "Jogos jogados" soma cada resposta do quiz
-- [ ] Customização do personagem na tela de perfil
+- [ ] Customização do personagem no perfil
 - [ ] Minigame de História, jogos marcados como "Em breve" e capas que faltam
 
 ## 🏆 Contexto do hackathon

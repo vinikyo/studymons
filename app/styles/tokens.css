@@ -1,0 +1,50 @@
+/* Cores, fontes e medidas do site */
+:root {
+  --font-display: "Fredoka Variable", "Trebuchet MS", sans-serif;
+  --font-body: "Nunito Variable", "Segoe UI", sans-serif;
+
+  /* Paleta oficial (3 azuis) */
+  --azul-claro: #8ee5fe;
+  --azul-medio: #57b9ff;
+  --azul-escuro: #094074;
+
+  /* Neutros */
+  --fundo: #eaf7ff;
+  --card: #ffffff;
+  --texto: #0b2740;
+  --texto-suave: #4a5f78;
+  --linha: #d3e5f2;
+
+  /* Estados */
+  --acerto: #1f8a63;
+  --acerto-bg: #dcf5eb;
+  --erro: #b3263e;
+  --erro-bg: #fde8ec;
+
+  /* Cor e versão clara de cada matéria (ver corDaMateria em lib/materias.js) */
+  --mat-portugues: #ff7a59;
+  --mat-portugues-claro: #ffe6de;
+  --mat-matematica: #6a9ff5;
+  --mat-matematica-claro: #dde9fb;
+  --mat-ciencias: #2fbf94;
+  --mat-ciencias-claro: #d7f3e9;
+  --mat-ingles: #b088f3;
+  --mat-ingles-claro: #ece2fb;
+  --mat-erer: #f0a53f;
+  --mat-erer-claro: #fbedd6;
+  --mat-geografia: #34b7c9;
+  --mat-geografia-claro: #d6f0f4;
+  --mat-arte: #f4749f;
+  --mat-arte-claro: #fbdfe9;
+  --mat-historia: #c79c55;
+  --mat-historia-claro: #f0e6d4;
+
+  /* Cor de acento: trocada pela da matéria em cada seção */
+  --cor: var(--azul-medio);
+  --cor-clara: var(--azul-claro);
+
+  --raio: 20px;
+  --raio-menor: 12px;
+  --sombra: 0 5px 0 rgba(9, 64, 116, 0.12);
+  --largura: 1040px;
+}

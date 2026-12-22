@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getRelatorioTurma, criarAluno } from "@/app/actions";
+import BarraProgresso from "@/components/BarraProgresso";
 
 const PERIODOS = [
   { id: "hoje", label: "Hoje" },
@@ -54,67 +55,64 @@ export default function TurmasCliente({ turmas, turmaInicial, relatorioInicial }
     }
   }
 
+  const participantes = rel.top5.filter((a) => a.jogos > 0);
+
   return (
     <main className="dashboard-shell">
-      <h1 className="dash-titulo">Relatório</h1>
+      <h1 className="dash-titulo">Turmas</h1>
 
       <div className="dash-filtros">
-        <select className="dash-select" value={turma} onChange={(e) => trocarTurma(e.target.value)}>
+        <select className="dash-select" aria-label="Turma" value={turma} onChange={(e) => trocarTurma(e.target.value)}>
           {turmas.length === 0 && <option value="">Nenhuma turma</option>}
           {turmas.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
-        <select className="dash-select" value={periodo} onChange={(e) => trocarPeriodo(e.target.value)}>
+        <select className="dash-select" aria-label="Período" value={periodo} onChange={(e) => trocarPeriodo(e.target.value)}>
           {PERIODOS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
       </div>
 
-      <h2 className="dash-subtitulo">jogos</h2>
-
-      <div className="dash-relatorio-topo">
-        <div className="dash-stat-duplo">
+      <div className="dash-colunas">
+        <dl className="numeros">
           <div>
-            <span>jogos jogados</span>
-            <strong>{carregando ? "…" : rel.jogosJogados}</strong>
+            <dt>Respostas no quiz</dt>
+            <dd>{carregando ? "…" : rel.jogosJogados}</dd>
           </div>
           <div>
-            <span>experiência da turma</span>
-            <strong>{carregando ? "…" : rel.xpTurma}</strong>
+            <dt>XP total da turma</dt>
+            <dd>{carregando ? "…" : rel.xpTurma}</dd>
           </div>
-        </div>
+        </dl>
 
-        <div className="dash-top5">
-          <h3>Top 5 da turma</h3>
-          {rel.top5.length === 0 && <p className="dash-top5-vazio">Sem dados no período.</p>}
-          {rel.top5.map((a) => (
-            <div key={a.id} className="dash-top5-linha">
-              <div className="dash-top5-barra" style={{ width: `${Math.max(a.pct, 14)}%` }}>
-                <span>{a.jogos} jogos</span>
-                <span>{a.pct}%</span>
-              </div>
-              <span className="dash-top5-nome">{a.nome}</span>
-            </div>
+        <section className="dash-cartao">
+          <h2>Quem mais participou</h2>
+          {participantes.length === 0 && <p>Ninguém respondeu o quiz neste período.</p>}
+          {participantes.map((a) => (
+            <BarraProgresso
+              key={a.id}
+              rotulo={a.nome}
+              valor={`${a.jogos} ${a.jogos === 1 ? "resposta" : "respostas"}`}
+              pct={(a.jogos / participantes[0].jogos) * 100}
+            />
           ))}
-        </div>
+        </section>
       </div>
 
-      <div className="dash-tabela">
-        <div className="dash-tabela-head">
-          <span>Nome</span>
-          <span>Total de jogos</span>
-          <span>Experiência</span>
+      <section className="dash-cartao">
+        <h2>Alunos</h2>
+        <div className="dash-tabela-rolagem">
+          <table className="dash-tabela">
+            <thead>
+              <tr><th>Nome</th><th>Respostas</th><th>XP</th></tr>
+            </thead>
+            <tbody>
+              {rel.ranking.map((a) => (
+                <tr key={a.id}><td>{a.nome}</td><td>{a.jogos}</td><td>{a.xpTotal}</td></tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        {rel.ranking.map((a) => (
-          <div key={a.id} className="dash-tabela-linha">
-            <span>{a.nome}</span>
-            <span>{a.jogos} jogos</span>
-            <span>{a.xpTotal}</span>
-          </div>
-        ))}
-        {rel.ranking.length === 0 && (
-          <div className="dash-tabela-linha"><span>Nenhum aluno nesta turma.</span></div>
-        )}
+        {rel.ranking.length === 0 && <p>Nenhum aluno nesta turma.</p>}
 
-        {/* adicionar aluno ao fim do ranking */}
         <form className="dash-add-aluno" onSubmit={adicionarAluno}>
           <input
             placeholder={`Novo aluno em ${turma || "..."}`}
@@ -127,9 +125,9 @@ export default function TurmasCliente({ turmas, turmaInicial, relatorioInicial }
           </button>
         </form>
         {msg && (
-          <p className={`dash-add-msg ${msg.tipo}`}>{msg.texto}</p>
+          <p className={`dash-add-msg ${msg.tipo}`} role="status">{msg.texto}</p>
         )}
-      </div>
+      </section>
     </main>
   );
 }

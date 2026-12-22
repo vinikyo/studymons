@@ -1,0 +1,61 @@
+/* Catálogo: destaque com a criatura líder */
+.destaque { display: grid; grid-template-columns: 1.4fr 1fr; align-items: end; gap: 1.5rem; padding: 0 2rem; border-radius: 28px; background: var(--cor); overflow: hidden; }
+.destaque-texto { display: grid; justify-items: start; gap: 1rem; padding: 2rem 0; }
+.destaque h1 { font-size: 2.5rem; }
+.destaque p { max-width: 42ch; margin: 0; font-size: 1.15rem; font-weight: 600; }
+.destaque .barra-cheia { background: var(--azul-escuro); }
+.destaque .barra-trilho { background: rgba(255, 255, 255, 0.55); }
+.destaque > img { width: 100%; height: 270px; object-fit: contain; object-position: bottom; }
+
+/* Jogos por matéria */
+.materia { margin-top: 2.2rem; }
+.materia h2 { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.9rem; font-size: 1.5rem; }
+.materia h2::before { content: ""; width: 14px; height: 26px; border-radius: 6px; background: var(--cor); }
+.jogos-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; }
+.jogo-card { display: grid; align-content: start; color: var(--texto); text-decoration: none; }
+.jogo-card .capa { margin-bottom: 0.6rem; box-shadow: var(--sombra); transition: transform 0.14s ease; }
+a.jogo-card:hover .capa { transform: translateY(-5px); }
+.jogo-card-titulo { font-family: var(--font-display); font-size: 1.2rem; font-weight: 500; line-height: 1.25; }
+.jogo-card-trilha { color: var(--texto-suave); font-weight: 600; }
+.jogo-card.travado .capa { background: var(--cor-clara); box-shadow: none; }
+.jogo-card.travado .capa-criatura { filter: grayscale(1); opacity: 0.35; }
+.jogo-card.travado .jogo-card-titulo { color: var(--texto-suave); }
+
+/* Página de um jogo */
+.jogo-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.1rem; }
+.jogo-topo h1 { font-size: 1.9rem; }
+.jogo-moldura { padding: 0.8rem; border-radius: 28px; background: var(--cor); box-shadow: var(--sombra); }
+.jogo-area { display: flex; flex-direction: column; min-height: 420px; max-height: 76vh; overflow-y: auto; border-radius: 20px; background: #eef4ff; }
+
+/* Os jogos foram feitos para tela cheia: aqui cabem na moldura. */
+.jogo-area > * { flex: 1; min-height: 0; width: 100%; }
+.jogo-area .min-h-screen, .jogo-area .h-screen { min-height: 100% !important; height: auto !important; }
+.game-shell > div.min-h-screen { min-height: 0 !important; }
+/* Fundo transparente só na raiz do jogo. Ficam de fora os que têm fundo próprio
+   (style inline) e as telas de fim com texto branco. */
+.game-shell > div.min-h-screen:not([style]):not(.text-white) { background: transparent !important; }
+
+/* O preflight do Tailwind está desligado, então botões e bordas usariam o visual
+   do navegador. :where() tem especificidade zero: as classes dos jogos vencem. */
+:where(.jogo-area *) { border: 0 solid; }
+:where(.jogo-area button) { background: transparent; color: inherit; font-family: inherit; }
+:where(.jogo-area ul) { list-style: none; margin: 0; padding: 0; }
+
+/* Quadro da BNCC */
+.bncc { margin-top: 1.5rem; padding: 1.5rem; border-radius: var(--raio); background: var(--card); }
+.bncc h2 { font-size: 1.3rem; }
+.bncc p { margin: 0.3rem 0 1rem; }
+.bncc dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 0; }
+.bncc dt { color: var(--texto-suave); font-size: 0.9rem; font-weight: 700; }
+.bncc dd { margin: 0; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .destaque { grid-template-columns: 1fr; gap: 0; padding: 0 1.3rem; }
+  .destaque-texto { padding: 1.5rem 0 1rem; }
+  .destaque h1 { font-size: 2rem; }
+  .destaque > img { height: 170px; }
+  .jogos-grade { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .jogos-grade > a:first-child { grid-column: 1 / -1; }
+  .jogo-area { max-height: none; }
+  .jogo-moldura { padding: 0.4rem; border-radius: 20px; }
+}
