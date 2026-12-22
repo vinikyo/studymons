@@ -49,15 +49,20 @@ export default function StudyHeader({ busca, setBusca, aluno }) {
         <img className="study-logo" src="/studymons/logo.png" alt="" />
         <span className="study-brand">StudyMons</span>
 
-        <div className="study-search">
-          <span aria-hidden>⌕</span>
-          <input
-            placeholder="Pesquise jogos"
-            value={busca ?? ""}
-            onChange={(e) => setBusca?.(e.target.value)}
-            aria-label="Pesquisar jogos"
-          />
-        </div>
+        {/* a busca só existe na tela de Jogos */}
+        {setBusca ? (
+          <div className="study-search">
+            <span aria-hidden>⌕</span>
+            <input
+              placeholder="Pesquise jogos"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              aria-label="Pesquisar jogos"
+            />
+          </div>
+        ) : (
+          <div style={{ flex: 1 }} />
+        )}
 
         <div className="avatar-wrap">
           <button

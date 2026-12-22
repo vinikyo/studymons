@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { verificarSenha } from "@/lib/auth";
 
@@ -50,6 +51,20 @@ export async function getGestorLogado() {
     where: { id: Number(id) },
     select: { id: true, nome: true, email: true, escola: true },
   });
+}
+
+// Server Actions podem ser chamadas direto, sem passar pela tela: toda action
+// com dados de turma ou de alunos precisa checar a sessão por conta própria.
+async function exigirGestor() {
+  const gestor = await getGestorLogado();
+  if (!gestor) redirect("/login/gestor");
+  return gestor;
+}
+
+async function exigirAluno() {
+  const aluno = await getAlunoLogado();
+  if (!aluno) redirect("/login/aluno");
+  return aluno;
 }
 
 // Lê o aluno logado (via cookie). Retorna null se não houver.
@@ -115,8 +130,10 @@ export async function getDadosAluno() {
     };
   });
 
+  // Português, Matemática e Ciências primeiro; as demais em seguida.
   const ordem = ["portugues", "matematica", "ciencias"];
-  materias.sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
+  const posicao = (id) => (ordem.includes(id) ? ordem.indexOf(id) : ordem.length);
+  materias.sort((a, b) => posicao(a.id) - posicao(b.id));
 
   return {
     aluno: {
@@ -142,7 +159,7 @@ export async function registrarResposta(materiaId, acertou) {
       origem: "quiz",
       acertou: Boolean(acertou),
       pontos: acertou ? 10 : 0,
-      xpGanho: 0, // XP da matéria é somado só ao vencer (salvarBatalha)
+      xpGanho: 0, // preenchido ao vencer a batalha (salvarBatalha)
     },
   });
   return { ok: true };
@@ -151,8 +168,11 @@ export async function registrarResposta(materiaId, acertou) {
 // ---- Salvar resultado de batalha: soma XP no progresso e na conta ----
 // Nível em que a criatura evolui de "baby" para "evolved".
 const NIVEL_EVOLUCAO = 5;
+// XP por vitória. Fica no servidor para o navegador não escolher quanto ganha.
+const XP_VITORIA = 100;
 
-export async function salvarBatalha(materiaId, xpGanho) {
+export async function salvarBatalha(materiaId) {
+  const xpGanho = XP_VITORIA;
   const id = cookies().get("alunoId")?.value;
   if (!id) return { erro: "Não logado." };
   const alunoId = Number(id);
@@ -186,9 +206,21 @@ export async function salvarBatalha(materiaId, xpGanho) {
     data: { xpTotal: { increment: xpGanho } },
   });
 
+  // Registra o XP na resposta que venceu a batalha, para o painel do gestor.
+  const ultimaResposta = await prisma.historicoJogo.findFirst({
+    where: { alunoId, materiaId, acertou: true },
+    orderBy: { id: "desc" },
+  });
+  if (ultimaResposta) {
+    await prisma.historicoJogo.update({
+      where: { id: ultimaResposta.id },
+      data: { xpGanho },
+    });
+  }
+
   revalidatePath("/ranking");
   revalidatePath("/studymons");
-  return { ok: true, nivel: novoNivel, subiuNivel, evoluiu, estagio: novoEstagio };
+  return { ok: true, xpGanho, nivel: novoNivel, subiuNivel, evoluiu, estagio: novoEstagio };
 }
 
 // ---- Stats reais por matéria (questões feitas e % de acerto) ----
@@ -247,6 +279,7 @@ export async function criarAluno(prevState, formData) {
 
 // ---- Histórico agregado por matéria (acertos/erros da turma inteira) ----
 export async function getHistoricoPorMateriaGestor() {
+  await exigirGestor();
   const [registros, materias] = await Promise.all([
     prisma.historicoJogo.groupBy({
       by: ["materiaId", "acertou"],
@@ -278,6 +311,7 @@ export async function getHistoricoPorMateriaGestor() {
 
 // ---- Ranking real da sala (ordena por XP total) ----
 export async function getRanking() {
+  await exigirAluno();
   return prisma.aluno.findMany({
     orderBy: { xpTotal: "desc" },
     select: { id: true, nome: true, turma: true, xpTotal: true },
@@ -295,6 +329,7 @@ function formatXpResumido(n) {
 
 // Cartões de resumo do topo do dashboard.
 export async function getDashboardResumo() {
+  await exigirGestor();
   const [totalAlunos, quizzesConcluidos, xpAgg, jogosPublicados] = await Promise.all([
     prisma.aluno.count(),
     prisma.historicoJogo.count({ where: { origem: "quiz" } }),
@@ -310,59 +345,9 @@ export async function getDashboardResumo() {
   ];
 }
 
-// Lista de alunos com XP total e status (Ativo/Atenção conforme última jogada).
-const DIAS_PARA_ATENCAO = 7;
-
-export async function getDashboardAlunos() {
-  const [alunos, ultimasJogadas] = await Promise.all([
-    prisma.aluno.findMany({
-      orderBy: { xpTotal: "desc" },
-      select: { id: true, nome: true, turma: true, xpTotal: true },
-    }),
-    prisma.historicoJogo.groupBy({ by: ["alunoId"], _max: { jogadoEm: true } }),
-  ]);
-
-  const mapaUltimaJogada = Object.fromEntries(
-    ultimasJogadas.map((j) => [j.alunoId, j._max.jogadoEm])
-  );
-  const agora = Date.now();
-
-  return alunos.map((a) => {
-    const ultima = mapaUltimaJogada[a.id];
-    const diasSemJogar = ultima ? (agora - new Date(ultima).getTime()) / 86400000 : Infinity;
-    return {
-      id: a.id,
-      nome: a.nome,
-      turma: a.turma,
-      ano: `${a.turma?.split(" ")[0] || "5º"} ano`, // schema ainda não tem "ano" próprio
-      xpTotal: a.xpTotal,
-      status: diasSemJogar <= DIAS_PARA_ATENCAO ? "Ativo" : "Atenção",
-    };
-  });
-}
-
-// Resumo por matéria: XP somado da turma inteira + nível médio da turma.
-export async function getMateriasResumoGestor() {
-  const materias = await prisma.materia.findMany({ include: { progresso: true } });
-
-  return materias.map((m) => {
-    const xpTotalMateria = m.progresso.reduce((acc, p) => acc + p.xp, 0);
-    const nivelMedio = m.progresso.length
-      ? Math.round(m.progresso.reduce((acc, p) => acc + p.nivel, 0) / m.progresso.length)
-      : 1;
-    return {
-      id: m.id,
-      nome: m.nome,
-      companheiro: m.companheiro,
-      cor: VISUAL_MATERIA[m.id]?.cor || "teal",
-      nivel: nivelMedio,
-      xp: xpTotalMateria,
-    };
-  });
-}
-
 // ---- Ranking por matéria (ordena pelo XP do progresso daquela matéria) ----
 export async function getRankingPorMateria(materiaId) {
+  await exigirAluno();
   const progresso = await prisma.progressoMateria.findMany({
     where: { materiaId },
     orderBy: { xp: "desc" },
@@ -396,6 +381,7 @@ function inicioDoPeriodo(periodo) {
 
 // Lista as turmas existentes (valores distintos de aluno.turma).
 export async function getTurmas() {
+  await exigirGestor();
   const alunos = await prisma.aluno.findMany({ select: { turma: true } });
   const turmas = [...new Set(alunos.map((a) => a.turma).filter(Boolean))].sort();
   return turmas;
@@ -404,6 +390,7 @@ export async function getTurmas() {
 // Relatório de uma turma num período: jogos jogados, XP da turma,
 // top 5 e ranking completo. Tudo filtrado por jogadoEm quando aplicável.
 export async function getRelatorioTurma(turma, periodo) {
+  await exigirGestor();
   const desde = inicioDoPeriodo(periodo);
 
   // alunos da turma
@@ -459,6 +446,7 @@ export async function getRelatorioTurma(turma, periodo) {
 
 // Painel (Novidades): jogos jogados + XP ganho num período (rede toda).
 export async function getResumoPainel(periodo) {
+  await exigirGestor();
   const desde = inicioDoPeriodo(periodo);
   const whereHist = desde ? { jogadoEm: { gte: desde } } : {};
 

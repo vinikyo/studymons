@@ -39,6 +39,9 @@ export default function AnaliseCliente({ materias, resumo }) {
       } else if (/melhor|forte|vão bem|destac/i.test(q)) {
         texto = `A turma vai melhor em ${melhor.nome}, com ${melhor.acertosPct}% de acerto. ` +
           `É um bom conteúdo para propor desafios mais avançados.`;
+      } else if (comDados.length === 1) {
+        texto = `Por enquanto só há respostas em ${melhor.nome}, com ${melhor.acertosPct}% de acerto. ` +
+          `Para comparar matérias, a turma precisa jogar em pelo menos duas.`;
       } else {
         const alunos = resumo.find((r) => r.label.includes("Alunos"))?.valor ?? "—";
         texto = `No geral, a turma tem ${alunos} alunos ativos. O melhor desempenho está em ${melhor.nome} ` +

@@ -216,7 +216,6 @@ export default function WordSearch({ onBack }) {
 
         {venceu && (
           <div className="mt-6 bg-gradient-to-r from-sky-500 to-emerald-500 text-white rounded-2xl p-6 text-center shadow">
-            <div className="text-4xl mb-2"></div>
             <h2 className="text-2xl font-extrabold mb-1">Great job!</h2>
             <p className="mb-4 text-white/90">You found all the words.</p>
             <button

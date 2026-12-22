@@ -92,7 +92,6 @@ export default function FillBlanks({ onBack }) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-sky-50 to-emerald-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow p-8 text-center max-w-sm border border-sky-100">
-          <div className="text-5xl mb-3"></div>
           <h2 className="text-2xl font-extrabold text-sky-800 mb-1">Atividade concluída!</h2>
           <p className="text-slate-600 mb-4">
             Você acertou <strong className="text-emerald-600">{acertosTotais}</strong> de {totalLacunas} lacunas.

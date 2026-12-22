@@ -25,7 +25,10 @@ export default function TurmasCliente({ turmas, turmaInicial, relatorioInicial }
 
   async function recarregar(novaTurma, novoPeriodo) {
     setCarregando(true);
-    try { setRel(await getRelatorioTurma(novaTurma, novoPeriodo)); }
+    try {
+      const novo = await getRelatorioTurma(novaTurma, novoPeriodo);
+      if (novo) setRel(novo); // vazio = sessão expirou e a action redirecionou
+    }
     finally { setCarregando(false); }
   }
 

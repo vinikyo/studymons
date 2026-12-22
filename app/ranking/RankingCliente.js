@@ -32,12 +32,9 @@ export default function RankingCliente({ ranking: rankingInicial, meuId, aluno }
     setAba(nome);
     setCarregando(true);
     try {
-      if (nome === "Geral") {
-        setRanking(await getRanking());
-      } else {
-        const materia = MATERIAS_RANKING.find((m) => m.nome === nome);
-        setRanking(await getRankingPorMateria(materia.id));
-      }
+      const materia = MATERIAS_RANKING.find((m) => m.nome === nome);
+      const novo = materia ? await getRankingPorMateria(materia.id) : await getRanking();
+      if (novo) setRanking(novo); // vazio = sessão expirou e a action redirecionou
     } finally {
       setCarregando(false);
     }

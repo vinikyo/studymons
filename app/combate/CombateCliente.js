@@ -31,7 +31,7 @@ export default function CombateCliente({ aluno, materias }) {
     if (escolha !== null) return;
     setEscolha(idx);
     const certo = idx === banco.questions[qIndex].correct;
-    registrarResposta(m.id, certo); // grava cada resposta no histórico
+    const registro = registrarResposta(m.id, certo); // grava cada resposta no histórico
     const nHpInim = certo ? hpInimigo - 1 : hpInimigo;
     const nHpEu = certo ? hpEu : hpEu - 1;
     setHpInimigo(nHpInim); setHpEu(nHpEu);
@@ -39,7 +39,8 @@ export default function CombateCliente({ aluno, materias }) {
     setTimeout(async () => {
       if (nHpInim <= 0 || nHpEu <= 0) {
         if (nHpInim <= 0) {
-          const res = await salvarBatalha(m.id, 100); // salva XP e evolução
+          await registro; // o XP é gravado nesta última resposta
+          const res = await salvarBatalha(m.id); // salva XP e evolução
           setResultado(res);
         }
         setFase("fim");
@@ -49,6 +50,10 @@ export default function CombateCliente({ aluno, materias }) {
       setEscolha(null);
     }, 900);
   }
+
+  // Só o coelho tem arte de costas; os demais usam a arte do livro
+  const spriteMeu =
+    m.id === "matematica" ? "/studymons/combate/coelhoCosta.png" : m.spriteLivro;
 
   // Define qual imagem do inimigo usar com base no HP dele
   const spriteInimigo = hpInimigo > 0 
@@ -85,7 +90,7 @@ export default function CombateCliente({ aluno, materias }) {
                     <div className="selecao-rabbit">
                       <button className="seta" onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0}>‹</button>
                       <img
-                        src="/studymons/combate/coelhoCosta.png"
+                        src={spriteMeu}
                         alt={m.companheiro}
                         className={nivelOk ? "" : "sprite-cinza"}
                       />
@@ -148,7 +153,7 @@ export default function CombateCliente({ aluno, materias }) {
                 <div className="combate-lados" style={{ position: "relative", zIndex: 1 }}>
                   <div className="combatente">
                     <img
-                      src="/studymons/combate/coelhoCosta.png"
+                      src={spriteMeu}
                       alt={m.companheiro}
                     />
                   </div>
@@ -200,7 +205,7 @@ export default function CombateCliente({ aluno, materias }) {
             <div className="combate-msg">
               {hpInimigo <= 0 ? (
                 <>
-                  <div>Vitória! {m.companheiro} ganhou 100 de XP.</div>
+                  <div>Vitória! {m.companheiro} ganhou {resultado?.xpGanho ?? 0} de XP.</div>
                   {resultado?.subiuNivel && (
                     <div style={{ marginTop: "0.5rem" }}>Subiu para o nível {resultado.nivel}!</div>
                   )}

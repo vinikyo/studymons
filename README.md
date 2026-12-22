@@ -1,49 +1,103 @@
 # 🌊 Maré do Saber (StudyMons)
 
-![Next.js](https://skillicons.dev/icons?i=nextjs,tailwind,js,css)
+![Next.js](https://skillicons.dev/icons?i=nextjs,tailwind,js,css,prisma,sqlite)
 
 **Plataforma educacional gamificada para o ensino fundamental**, construída em **30 horas ininterruptas** durante o Hackathon 2026 do IFSP-Caraguatatuba, em parceria com a **Secretaria da Educação de Caraguatatuba (SEDUC)** e a **STII**.
 
-O projeto nasce de um problema real de sala de aula: manter alunos do ensino fundamental engajados com o conteúdo alinhado à **BNCC**. A resposta foi transformar o conteúdo escolar em uma jornada de RPG — trilhas de matérias viram fases, avaliações viram batalhas contra chefes, e o progresso do aluno vira personagem e ranking.
+O projeto nasce de um problema real de sala de aula: manter alunos do ensino fundamental engajados com o conteúdo alinhado à **BNCC**. A resposta foi transformar o conteúdo escolar em uma jornada de RPG: cada matéria tem uma criatura, avaliações viram batalhas e o progresso do aluno vira evolução e ranking.
 
----
+![Tela de jogos do aluno](docs/screenshots/jogos.webp)
 
-## 🎮 O que já existe
+## 🎮 Funcionalidades
 
-- **Login** — acesso simplificado por código, pensado para uso em sala de aula
-- **`/hub`** — trilha com as 3 matérias: Português, Matemática e Ciências
-- **`/quiz/[materia]`** — quiz-batalha estilo RPG: o aluno enfrenta um "chefe" com barra de HP, e cada resposta certa é um ataque
-- **`/personagem`** — tela de customização/status do personagem do aluno
-- **`/ranking`** — ranking geral entre os alunos, pensado como reforço de engajamento
+**Aluno** (entra com um código de acesso, sem senha)
 
-Todo o front-end já está funcional com dados mock (`lib/mockData.js`), simulando o comportamento real da aplicação — arquitetura pronta para ser plugada em um backend real sem refatoração estrutural.
+- **Jogos**: 7 minigames de 7 matérias, cada um com a habilidade da BNCC correspondente
+- **Meus Studymons**: uma criatura por matéria, com nível, progresso e taxa de acerto
+- **CombateQuiz**: batalha de perguntas em 8 matérias; vencer dá 100 XP, e a criatura evolui no nível 5
+- **Ranking**: geral e por matéria
+
+**Gestor** (entra com e-mail e senha)
+
+- **Painel**: respostas e XP por período
+- **Turmas**: relatório por turma e cadastro de alunos, com código de acesso gerado na hora
+- **Análise**: resumo do desempenho por matéria, com respostas prontas montadas a partir dos dados reais (não usa IA)
+
+## 📸 Telas
+
+| Início | Meus Studymons |
+| --- | --- |
+| ![Tela inicial](docs/screenshots/inicio.webp) | ![Meus Studymons](docs/screenshots/studymons.webp) |
+
+| CombateQuiz | Ranking |
+| --- | --- |
+| ![Batalha de perguntas](docs/screenshots/combate.webp) | ![Ranking da sala](docs/screenshots/ranking.webp) |
+
+| Math Ship (Matemática) | Roda da Preguiça (Português) |
+| --- | --- |
+| ![Jogo Math Ship](docs/screenshots/jogo-math-ship.webp) | ![Jogo Roda da Preguiça](docs/screenshots/jogo-roda-da-preguica.webp) |
+
+| Ciensapo (Ciências) | Painel do gestor |
+| --- | --- |
+| ![Jogo Ciensapo](docs/screenshots/jogo-ciensapo.webp) | ![Painel do gestor](docs/screenshots/painel-gestor.webp) |
+
+| Relatório da turma | Análise |
+| --- | --- |
+| ![Relatório da turma](docs/screenshots/relatorio-turma.webp) | ![Análise de desempenho](docs/screenshots/analise.webp) |
 
 ## 🛠️ Stack
 
-- **Next.js** (App Router)
-- **Tailwind CSS**
-- **JavaScript**
+- **Next.js 14** (App Router e Server Actions) e **React 18**
+- **Prisma** com **SQLite**
+- **Tailwind CSS** e CSS próprio
 
 ## 🚀 Como rodar
 
+Pré-requisito: [Node.js](https://nodejs.org) 18.17 ou superior. O banco é um arquivo local, sem servidor para configurar.
+
 ```bash
 npm install
+npm run setup
 npm run dev
 ```
 
-Acesse [http://localhost:3000](http://localhost:3000)
+Acesse [http://localhost:3000](http://localhost:3000). Nas próximas vezes, basta `npm run dev`.
+
+> `npm run setup` cria as tabelas e carrega os dados de exemplo. Rodá-lo de novo **apaga** os dados atuais e volta aos de exemplo.
+
+**Logins de exemplo**
+
+| Perfil | Acesso |
+| --- | --- |
+| Aluno | código `7841-2241` |
+| Gestor | `professor@escola.com` / `senha123` |
+
+## 🧱 Estrutura
+
+```
+app/                  rotas (App Router)
+  actions.js          Server Actions: login, XP, ranking e relatórios
+  login/              login do aluno e do gestor
+  jogos/              catálogo e página de cada jogo
+  studymons/          criaturas do aluno
+  combate/            batalha de perguntas
+  ranking/  perfil/
+  dashboard/          painel, turmas e análise do gestor
+components/           cabeçalho, menu do gestor e minigames (games/)
+lib/                  Prisma, senha, catálogo de jogos e perguntas do quiz
+prisma/               schema, migrations e dados de exemplo
+public/               imagens
+docs/screenshots/     imagens deste README
+```
 
 ## 🗺️ Roadmap
 
-- [ ] Autenticação real via Server Action (leitura de código + criação de sessão)
-- [ ] Substituir os imports de `lib/mockData.js` por leitura do banco nas páginas Server Component (`hub`, `personagem`, `ranking`)
-- [ ] Persistência de progresso do aluno (histórico de acertos por matéria)
-- [ ] Painel do professor/gestor (acompanhamento de turma)
+- [ ] Assinar o cookie de sessão: hoje ele guarda só o id do usuário e pode ser forjado, então o projeto **não deve ser publicado com dados reais de alunos**
+- [ ] Dar XP e registrar histórico também nos minigames (hoje só o CombateQuiz conta)
+- [ ] Contar partidas no painel do gestor: "Jogos jogados" soma cada resposta do quiz
+- [ ] Customização do personagem na tela de perfil
+- [ ] Minigame de História, jogos marcados como "Em breve" e capas que faltam
 
 ## 🏆 Contexto do hackathon
 
-Desenvolvido do zero à entrega funcional em uma maratona de 30 horas, com escopo, design de mecânicas de jogo e implementação conduzidos em paralelo — incluindo negociação de conteúdo pedagógico alinhado à BNCC junto à equipe da SEDUC.
-
----
-
-
+Desenvolvido do zero à entrega funcional em uma maratona de 30 horas, com escopo, design de mecânicas de jogo e implementação conduzidos em paralelo, incluindo negociação de conteúdo pedagógico alinhado à BNCC junto à equipe da SEDUC.

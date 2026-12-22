@@ -1,5 +1,5 @@
 import { getResumoPainel, getGestorLogado } from "@/app/actions";
-import { jogos } from "@/lib/mockData";
+import { jogos } from "@/lib/jogos";
 import PainelCliente from "./PainelCliente";
 
 // PAINEL (Novidades): resumo por período + grade de jogos.

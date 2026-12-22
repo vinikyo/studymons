@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 
 // Base reduzida para garantir um ciclo de jogo focado e dinâmico na apresentação.
 const RODA_DB = [
-  { letter: "A", clue: "Maior floresta tropical do mundo.", answer: "Amazonas" },
+  { letter: "A", clue: "Maior floresta tropical do mundo.", answer: "Amazônia" },
   { letter: "B", clue: "Capital federal do nosso país.", answer: "Brasilia" },
   { letter: "C", clue: "Maior festa popular brasileira.", answer: "Carnaval" },
   { letter: "D", clue: "Óleo muito utilizado na culinária baiana.", answer: "Dende" },
@@ -129,7 +129,7 @@ export default function RodaDaPreguica({ onBack }) {
           </h1>
           <div className="flex gap-1 text-xl">
             {Array.from({ length: MAX_ERRORS }).map((_, i) => (
-              <span key={i}>{i < lives ? "" : ""}</span>
+              <span key={i}>{i < lives ? "❤️" : "🖤"}</span>
             ))}
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function RodaDaPreguica({ onBack }) {
                     key={item.letter}
                     className={`absolute w-10 h-10 flex items-center justify-center rounded-full font-bold text-lg transition-all duration-300 ${bgColor}`}
                     style={{
-                      transform: `rotate(${angle - 90}deg) translate(140px) rotate(-${angle - 90}deg)`
+                      transform: `rotate(${angle - 90}deg) translate(140px) rotate(${90 - angle}deg)`
                     }}
                   >
                     {item.letter}

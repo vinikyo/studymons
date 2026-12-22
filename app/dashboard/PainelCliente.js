@@ -17,7 +17,10 @@ export default function PainelCliente({ gestor, resumoInicial, jogos }) {
   async function trocarPeriodo(p) {
     setPeriodo(p);
     setCarregando(true);
-    try { setResumo(await getResumoPainel(p)); }
+    try {
+      const novo = await getResumoPainel(p);
+      if (novo) setResumo(novo); // vazio = sessão expirou e a action redirecionou
+    }
     finally { setCarregando(false); }
   }
 

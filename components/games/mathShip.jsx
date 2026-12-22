@@ -7,7 +7,7 @@ const generateMathProblem = () => {
   const num1 = Math.floor(Math.random() * 10) + 1;
   const num2 = Math.floor(Math.random() * 10) + 1;
   return {
-    id: Math.random().toString(36).substr(2, 9),
+    id: Math.random().toString(36).slice(2, 11),
     question: `${num1} + ${num2}`,
     answer: num1 + num2,
     angle: Math.random() * Math.PI * 2,
@@ -196,8 +196,8 @@ export default function MathShip({ onBack }) {
 const styles = {
   container: { 
     position: 'relative', 
-    width: '100vw', 
-    height: '100vh', 
+    width: '100%',
+    height: '70vh',
     backgroundImage: 'url("/studymons/mathShip/fundoEspaco.gif")',
     backgroundSize: 'auto',         /* <-- Agora não estica mais */
     backgroundRepeat: 'repeat',     /* <-- Agora se repete como azulejo */

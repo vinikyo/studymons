@@ -379,7 +379,7 @@ h1, h2, h3 { font-family: var(--font-display), sans-serif; margin: 0; }
 /* ================= COMBATE QUIZ ================= */
 .combate-cena {
   background: var(--azul-medio); position: relative; overflow: hidden;
-  aspect-ratio: 16 / 9; max-height: 440px; min-height: 320px;
+  aspect-ratio: 16 / 9; max-height: 440px; margin: 0 auto; min-height: 320px;
   display: grid; place-items: center; border-radius: 22px;
 }
 .combate-cena img.cenario { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -448,12 +448,21 @@ h1, h2, h3 { font-family: var(--font-display), sans-serif; margin: 0; }
 
 /* ================= jogos dentro de moldura (tema) ================= */
 .game-shell { background: var(--fundo); }
-.game-shell > div.min-h-screen { background: transparent !important; min-height: 0 !important; }
-.game-shell [class*="bg-gradient"] { background-image: none !important; }
+/* Fundo transparente só na raiz do jogo. Ficam de fora os que têm fundo próprio
+   (style inline) e as telas de fim com texto branco. */
+.game-shell > div.min-h-screen { min-height: 0 !important; }
+.game-shell > div.min-h-screen:not([style]):not(.text-white) { background: transparent !important; }
+
+/* O preflight do Tailwind está desligado, então botões e bordas usariam o visual
+   do navegador. :where() tem especificidade zero: as classes dos jogos vencem. */
+:where(.jogo-area *) { border: 0 solid; }
+:where(.jogo-area button) { background: transparent; color: inherit; font-family: inherit; cursor: pointer; }
+:where(.jogo-area ul) { list-style: none; margin: 0; padding: 0; }
 
 /* ---- página do jogo: cabeçalho, moldura e quadro BNCC ---- */
 .jogo-cabecalho { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
-.jogo-titulo { color: #fff; font-family: var(--font-display), sans-serif; font-size: 1.8rem; font-weight: 700; margin: 0; text-shadow: 0 2px 0 rgba(9,64,116,0.15); }
+.jogo-cabecalho .btn-voltar { position: static; }
+.jogo-titulo { color: var(--azul-escuro); font-family: var(--font-display), sans-serif; font-size: 1.8rem; font-weight: 700; margin: 0; text-shadow: 0 2px 0 rgba(9,64,116,0.15); }
 
 /* moldura padrão que envolve o jogo (estilo Escola Games) */
 .jogo-moldura {
@@ -508,6 +517,8 @@ h1, h2, h3 { font-family: var(--font-display), sans-serif; margin: 0; }
 @media (max-width: 760px) {
   .jogos-destaque, .studymon-wrap, .quiz-opcoes { grid-template-columns: 1fr; }
   .mascote { display: none; }
+  .combate-cena { aspect-ratio: auto; }
+  .combate-lados { padding: 0 1rem; }
 }
 
 /* ================= SIDEBAR DO DASHBOARD ================= */

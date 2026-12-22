@@ -192,7 +192,7 @@ export default function Adivinacao({ onBack }) {
           </h1>
           <div className="flex gap-1 text-xl">
             {Array.from({ length: MAX_LIVES }).map((_, i) => (
-              <span key={i}>{i < lives ? "" : ""}</span>
+              <span key={i}>{i < lives ? "❤️" : "🖤"}</span>
             ))}
           </div>
         </div>

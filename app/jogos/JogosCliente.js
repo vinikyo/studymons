@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import StudyHeader from "@/components/StudyHeader";
-import { jogos } from "@/lib/mockData";
+import { jogos } from "@/lib/jogos";
 
 const categorias = [...new Set(jogos.map((j) => j.materia))];
 
@@ -83,8 +83,8 @@ export default function JogosCliente({ aluno }) {
                 <span className="linha-cor" style={{ background: cor(cat.nome) }} />
               </div>
               <div className="jogos-linha">
-                {cat.itens.map((j, idx) => (
-                  <CardJogo key={j.id} jogo={j} jogavel={idx === 0} />
+                {cat.itens.map((j) => (
+                  <CardJogo key={j.id} jogo={j} jogavel={Boolean(j.componente)} />
                 ))}
               </div>
             </section>
